@@ -21,7 +21,12 @@ export function ProductCard({ product, className, priority = false }: ProductCar
       transition={{ duration: 0.6 }}
       className={cn("group flex flex-col", className)}
     >
-      <Link href={`/collection/${product.slug}`} className="block relative aspect-[4/5] overflow-hidden bg-cream-light border border-line-light shadow-sm mb-4">
+      <Link
+        href={`/collection/${product.slug}`}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="block relative aspect-[4/5] overflow-hidden bg-cream-light border border-line-light shadow-sm mb-4"
+      >
         <Image
           src={product.images[0]}
           alt={product.name}
@@ -50,9 +55,14 @@ export function ProductCard({ product, className, priority = false }: ProductCar
         <div className="text-[10px] uppercase tracking-[0.2em] text-brown-soft mb-1.5">
           {product.category}
         </div>
-        <Link href={`/collection/${product.slug}`} className="font-cormorant text-xl text-brown-dark hover:text-gold transition-colors mb-2">
+        <Link href={`/collection/${product.slug}`} className="font-cormorant text-xl text-brown-dark hover:text-gold transition-colors mb-1">
           {product.name}
         </Link>
+        {typeof product.price === "number" && product.price > 0 && (
+          <div className="text-sm font-medium text-brown-dark mb-2">
+            ₹{product.price.toLocaleString("en-IN")}
+          </div>
+        )}
         <div className="text-sm text-brown-soft line-clamp-2 mb-4 flex-grow">
           {product.shortDescription}
         </div>

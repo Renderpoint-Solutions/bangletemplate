@@ -4,7 +4,9 @@ import { useState } from "react"
 import { Product } from "@/types/product"
 import { SiteSettings } from "@/types/site"
 import { Button } from "@/components/ui/button"
-import { MessageCircle } from "lucide-react"
+import { useCart } from "@/context/cart-context"
+import { MessageCircle, Minus, Plus, ShoppingBag } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface ProductInfoProps {
   product: Product
@@ -12,15 +14,40 @@ interface ProductInfoProps {
 }
 
 export function ProductInfo({ product, settings }: ProductInfoProps) {
-  const [isEnquiring, setIsEnquiring] = useState(false)
+  const [selectedColor, setSelectedColor] = useState(
+    product.colors[0] || "Default"
+  )
+  const [quantity, setQuantity] = useState(1)
+  const { addItem } = useCart()
+
+  const isOutOfStock = product.availability === "out-of-stock"
+
+  const handleAddToCart = () => {
+    if (isOutOfStock) return
+    addItem({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      price: product.price,
+      color: selectedColor,
+      quantity,
+      image: product.images[0] || "/images/bang1.png",
+    })
+  }
+
+  const hasPrice = typeof product.price === "number" && product.price > 0
 
   const handleEnquiry = () => {
-    setIsEnquiring(true)
-    // In a real implementation, this could open a modal or scroll to a form
-    // For now, we'll format a WhatsApp message
-    const message = encodeURIComponent(`Hi Valayal Aura, I'm interested in the ${product.name} bangle (${product.slug}). Is it available?`)
-    window.open(`https://wa.me/${settings.whatsappNumber}?text=${message}`, "_blank")
-    setIsEnquiring(false)
+    const priceLine = hasPrice
+      ? `\nPrice: ₹${product.price!.toLocaleString("en-IN")} × ${quantity} = ₹${(product.price! * quantity).toLocaleString("en-IN")}`
+      : "\nPrice: On enquiry"
+    const message = encodeURIComponent(
+      `Hi ${settings.brandName}, I'm interested in the ${product.name} bangle (Colour: ${selectedColor}, Qty: ${quantity}).${priceLine}\nIs it available?`
+    )
+    window.open(
+      `https://wa.me/${settings.whatsappNumber}?text=${message}`,
+      "_blank"
+    )
   }
 
   return (
@@ -28,25 +55,38 @@ export function ProductInfo({ product, settings }: ProductInfoProps) {
       <div className="text-[11px] uppercase tracking-[0.3em] font-semibold text-brown-soft mb-3">
         {product.category}
       </div>
-      
+
       <h1 className="font-cormorant text-display-md text-brown-dark font-medium mb-4">
         {product.name}
       </h1>
-      
+
       {/* Badges/Price area */}
-      <div className="flex items-center gap-3 mb-8 pb-8 border-b border-line-light">
-        {product.availability === 'in-stock' ? (
-           <span className="text-xs uppercase tracking-widest text-[#567a5b] font-medium flex items-center gap-1.5">
-             <span className="w-1.5 h-1.5 rounded-full bg-[#567a5b]"></span> In Stock
-           </span>
-        ) : product.availability === 'made-to-order' ? (
-           <span className="text-xs uppercase tracking-widest text-gold font-medium flex items-center gap-1.5">
-             <span className="w-1.5 h-1.5 rounded-full bg-gold"></span> Made to Order
-           </span>
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-8 border-b border-line-light">
+        {hasPrice ? (
+          <span className="font-cormorant text-2xl font-semibold text-brown-dark">
+            ₹{product.price!.toLocaleString("en-IN")}
+          </span>
         ) : (
-           <span className="text-xs uppercase tracking-widest text-red-800 font-medium flex items-center gap-1.5">
-             <span className="w-1.5 h-1.5 rounded-full bg-red-800"></span> Sold Out
-           </span>
+          <span className="text-xs uppercase tracking-widest text-brown-soft font-medium">
+            Price on enquiry
+          </span>
+        )}
+
+        {product.availability === "in-stock" ? (
+          <span className="text-xs uppercase tracking-widest text-[#567a5b] font-medium flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#567a5b]"></span> In
+            Stock
+          </span>
+        ) : product.availability === "made-to-order" ? (
+          <span className="text-xs uppercase tracking-widest text-gold font-medium flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-gold"></span> Made to
+            Order
+          </span>
+        ) : (
+          <span className="text-xs uppercase tracking-widest text-red-800 font-medium flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-800"></span> Sold
+            Out
+          </span>
         )}
       </div>
 
@@ -54,36 +94,78 @@ export function ProductInfo({ product, settings }: ProductInfoProps) {
         <p>{product.description}</p>
       </div>
 
-      <div className="mb-10">
-        <h3 className="text-xs uppercase tracking-widest font-semibold text-brown-dark mb-4">
-          Available Colours
+      {product.colors.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-xs uppercase tracking-widest font-semibold text-brown-dark mb-4">
+            Select Colour:{" "}
+            <span className="text-brown-soft font-normal">{selectedColor}</span>
+          </h3>
+          <div className="flex flex-wrap gap-3">
+            {product.colors.map((color) => {
+              const isSelected = selectedColor === color
+              return (
+                <button
+                  type="button"
+                  key={color}
+                  onClick={() => setSelectedColor(color)}
+                  className={cn(
+                    "flex items-center gap-2 px-3 py-1.5 border rounded-sm transition-colors",
+                    isSelected
+                      ? "border-brown-dark bg-cream-light ring-1 ring-brown-dark"
+                      : "border-line-light bg-cream-light/50 hover:border-brown"
+                  )}
+                >
+                  <span
+                    className="w-3 h-3 rounded-full border border-line-dark shadow-sm"
+                    style={{ backgroundColor: color.toLowerCase() }}
+                  />
+                  <span className="text-sm">{color}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Quantity Selector */}
+      <div className="mb-8">
+        <h3 className="text-xs uppercase tracking-widest font-semibold text-brown-dark mb-3">
+          Quantity
         </h3>
-        <div className="flex flex-wrap gap-3">
-          {product.colors.map(color => (
-            <div 
-              key={color}
-              className="flex items-center gap-2 px-3 py-1.5 border border-line-light rounded-sm bg-cream-light/50"
-            >
-              <span 
-                className="w-3 h-3 rounded-full border border-line-dark shadow-sm"
-                style={{ backgroundColor: color.toLowerCase() }}
-              />
-              <span className="text-sm">{color}</span>
-            </div>
-          ))}
+        <div className="inline-flex items-center border border-line-light bg-cream-light">
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            className="px-3 py-2 text-brown hover:text-brown-dark transition-colors"
+            aria-label="Decrease quantity"
+          >
+            <Minus size={14} />
+          </button>
+          <span className="px-4 text-sm font-medium text-brown-dark">
+            {quantity}
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => q + 1)}
+            className="px-3 py-2 text-brown hover:text-brown-dark transition-colors"
+            aria-label="Increase quantity"
+          >
+            <Plus size={14} />
+          </button>
         </div>
       </div>
 
       <div className="mt-auto pt-8 border-t border-line-light flex flex-col sm:flex-row gap-4">
-        <Button 
-          className="w-full sm:flex-1 h-14 text-sm" 
-          onClick={handleEnquiry}
-          disabled={isEnquiring}
+        <Button
+          className="w-full sm:flex-1 h-14 text-sm gap-2"
+          onClick={handleAddToCart}
+          disabled={isOutOfStock}
         >
-          Enquire About This Piece
+          <ShoppingBag size={18} />
+          {isOutOfStock ? "Sold Out" : "Add to Bag"}
         </Button>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           className="w-full sm:flex-1 h-14 text-sm gap-2"
           onClick={handleEnquiry}
         >
@@ -91,7 +173,7 @@ export function ProductInfo({ product, settings }: ProductInfoProps) {
           WhatsApp Us
         </Button>
       </div>
-      
+
       <div className="mt-6 text-center text-[10px] uppercase tracking-widest text-brown-soft">
         Call us at {settings.contactPhones[0]} for immediate assistance
       </div>

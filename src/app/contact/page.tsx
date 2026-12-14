@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { getSiteSettings } from "@/lib/repositories/site-repository"
 import { Button } from "@/components/ui/button"
+import { EnquiryForm } from "@/components/contact/enquiry-form"
 
 export const metadata: Metadata = {
   title: "Contact | Valayal Aura",
@@ -67,6 +68,11 @@ export default async function ContactPage() {
           </div>
 
         </div>
+
+        <EnquiryForm
+          whatsappNumber={settings.whatsappNumber}
+          brandName={settings.brandName}
+        />
 
       </div>
     </div>

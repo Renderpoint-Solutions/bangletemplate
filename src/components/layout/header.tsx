@@ -3,13 +3,15 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCart } from "@/context/cart-context";
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { totalItems, openCart } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,6 +28,7 @@ export default function Header() {
   const navLinks = [
     { name: "About", href: "/about" },
     { name: "Collection", href: "/collection" },
+    { name: "FAQ", href: "/faq" },
     { name: "Orders & Enquiries", href: "/contact" },
   ];
 
@@ -63,16 +66,43 @@ export default function Header() {
                 {link.name}
               </Link>
             ))}
+            <button
+              onClick={openCart}
+              className="relative flex items-center gap-1.5 text-[10px] tracking-[0.16em] uppercase text-brown-dark hover:text-gold transition-colors"
+              aria-label="Open shopping bag"
+            >
+              <ShoppingBag size={16} />
+              <span>Bag</span>
+              {totalItems > 0 && (
+                <span className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brown-dark text-cream-light text-[9px] font-medium">
+                  {totalItems}
+                </span>
+              )}
+            </button>
           </nav>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            className="md:hidden text-brown hover:text-gold transition-colors p-2"
-            onClick={toggleMobileMenu}
-            aria-label="Toggle Menu"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          {/* Mobile Actions */}
+          <div className="md:hidden flex items-center gap-2">
+            <button
+              onClick={openCart}
+              className="relative text-brown hover:text-gold transition-colors p-2"
+              aria-label="Open shopping bag"
+            >
+              <ShoppingBag size={20} />
+              {totalItems > 0 && (
+                <span className="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-brown-dark text-cream-light text-[9px] font-medium">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+            <button
+              className="text-brown hover:text-gold transition-colors p-2"
+              onClick={toggleMobileMenu}
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </header>
 

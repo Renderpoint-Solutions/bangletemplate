@@ -4,9 +4,17 @@ interface SectionHeadingProps {
   eyebrow?: string
   title: string
   className?: string
+  as?: "h1" | "h2"
 }
 
-export function SectionHeading({ eyebrow, title, className }: SectionHeadingProps) {
+export function SectionHeading({
+  eyebrow,
+  title,
+  className,
+  as = "h2",
+}: SectionHeadingProps) {
+  const HeadingTag = as
+
   return (
     <div className={cn("text-center mb-12", className)}>
       {eyebrow && (
@@ -14,9 +22,9 @@ export function SectionHeading({ eyebrow, title, className }: SectionHeadingProp
           {eyebrow}
         </div>
       )}
-      <h2 className="font-cormorant text-display-md font-medium text-brown-dark">
+      <HeadingTag className="font-cormorant text-display-md font-medium text-brown-dark">
         {title}
-      </h2>
+      </HeadingTag>
       <div className="w-[90px] h-px bg-line mx-auto mt-6" />
     </div>
   )

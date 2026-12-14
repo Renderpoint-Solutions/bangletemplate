@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans, Italianno } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/layout/header";
+import { CartProvider } from "@/context/cart-context";
+import { StoreShell } from "@/components/layout/store-shell";
 import Footer from "@/components/layout/footer";
+import { getSiteSettings } from "@/lib/repositories/site-repository";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -22,30 +24,50 @@ const italianno = Italianno({
   variable: "--font-italianno",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://valayalaura.in";
+
 export const metadata: Metadata = {
-  title: "Valayal Aura | Glass Bangles",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Valayal Aura | Glass Bangles",
+    template: "%s | Valayal Aura",
+  },
   description: "Valayal Aura — glass bangles where tradition meets trend. Add colour to your style and shine every day.",
+  keywords: ["glass bangles", "Valayal Aura", "traditional bangles", "bridal bangles", "festive bangles"],
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "Valayal Aura",
+    title: "Valayal Aura | Glass Bangles",
+    description: "Glass bangles where tradition meets trend. Add colour to your style and shine every day.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Valayal Aura | Glass Bangles",
+    description: "Glass bangles where tradition meets trend. Add colour to your style and shine every day.",
+  },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSiteSettings();
+
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body className={`${cormorant.variable} ${dmSans.variable} ${italianno.variable} font-body antialiased bg-cream text-brown`}>
-        <div className="relative min-h-screen flex flex-col mx-2 my-2 border border-line-dark">
-          {/* Decorative Corner Borders */}
-          <div className="absolute top-2 left-2 w-10 h-10 border-t border-l border-line pointer-events-none z-10" />
-          <div className="absolute bottom-2 right-2 w-10 h-10 border-b border-r border-line pointer-events-none z-10" />
-          
-          <Header />
-          <main className="flex-grow flex flex-col">
+        <CartProvider>
+          <StoreShell
+            footer={<Footer />}
+            whatsappNumber={settings.whatsappNumber}
+            brandName={settings.brandName}
+          >
             {children}
-          </main>
-          <Footer />
-        </div>
+          </StoreShell>
+        </CartProvider>
       </body>
     </html>
   );

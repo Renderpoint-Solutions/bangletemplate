@@ -21,14 +21,24 @@ export function CollectionClient({ initialProducts, categories, availableColors 
   const [products, setProducts] = useState<Product[]>(initialProducts)
   const [filters, setFilters] = useState<ProductFilters>({ sort: "featured" })
   const [isPending, startTransition] = useTransition()
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
+
+  const loadProducts = (activeFilters: ProductFilters) => {
+    startTransition(async () => {
+      try {
+        setFetchError(null)
+        const filteredProducts = await getProducts(activeFilters)
+        setProducts(filteredProducts)
+      } catch {
+        setFetchError("Could not refresh the collection. Please check your connection and try again.")
+      }
+    })
+  }
 
   // Update products when filters change
   useEffect(() => {
-    startTransition(async () => {
-      const filteredProducts = await getProducts(filters)
-      setProducts(filteredProducts)
-    })
+    loadProducts(filters)
   }, [filters])
 
   const handleFilterChange = (newFilters: Partial<ProductFilters>) => {
@@ -40,6 +50,7 @@ export function CollectionClient({ initialProducts, categories, availableColors 
       <SectionHeading 
         eyebrow="Glass Bangle Collection"
         title="Find Your Aura"
+        as="h1"
       />
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
@@ -73,8 +84,19 @@ export function CollectionClient({ initialProducts, categories, availableColors 
         </div>
 
         <div className="flex-grow">
-          {isPending ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 opacity-50">
+          {fetchError ? (
+            <div className="text-center py-20 bg-cream-light border border-line-light px-6">
+              <p className="font-cormorant text-2xl text-brown-dark mb-2">Connection Hiccup</p>
+              <p className="text-brown-soft text-sm mb-6">{fetchError}</p>
+              <button
+                onClick={() => loadProducts(filters)}
+                className="text-xs uppercase tracking-widest text-brown underline underline-offset-4 hover:text-gold"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : isPending ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 opacity-60 transition-opacity">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

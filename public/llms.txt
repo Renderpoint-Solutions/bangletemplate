@@ -1,0 +1,17 @@
+# Valayal Aura
+
+> Handcrafted glass bangles where tradition meets trend. Add colour to your style and shine every day.
+
+## Overview
+Valayal Aura is a glass bangle boutique offering traditional, modern, bridal, festive, and everyday glass bangles. Customers can browse the catalog, select colours and quantities, add items to their shopping bag, and place orders directly via WhatsApp.
+
+## Key Pages
+- `/` — Home page featuring brand story, values, and featured glass bangles
+- `/collection` — Full searchable and filterable bangle catalog (by category, colour, availability, and sort order)
+- `/collection/[slug]` — Individual product detail page with gallery, pricing, colour selector, and WhatsApp order/enquiry actions
+- `/about` — Brand story and craftsmanship philosophy
+- `/faq` — Frequently asked questions on bangle sizing, care, shipping, and WhatsApp ordering
+- `/contact` — Direct phone, WhatsApp, and enquiry form
+
+## Ordering
+Orders are placed via a client-side shopping bag that formats selected bangles, colours, quantities, and optional size notes into a pre-filled WhatsApp order message.
