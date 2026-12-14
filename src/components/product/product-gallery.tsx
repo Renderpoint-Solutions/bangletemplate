@@ -8,9 +8,14 @@ import { cn } from "@/lib/utils"
 interface ProductGalleryProps {
   images: string[]
   productName: string
+  previewImage?: string
 }
 
-export function ProductGallery({ images, productName }: ProductGalleryProps) {
+export function ProductGallery({
+  images,
+  productName,
+  previewImage,
+}: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0)
 
   // Fallback if only 1 image exists, repeat it for the sake of the gallery UI demonstration
@@ -22,7 +27,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
       <div className="relative aspect-[4/5] md:aspect-[3/4] w-full bg-cream-light border border-line-light overflow-hidden shadow-elegant">
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeIndex}
+            key={previewImage ?? activeIndex}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -30,7 +35,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
             className="absolute inset-0"
           >
             <Image
-              src={displayImages[activeIndex]}
+              src={previewImage ?? displayImages[activeIndex]}
               alt={`${productName} - View ${activeIndex + 1}`}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

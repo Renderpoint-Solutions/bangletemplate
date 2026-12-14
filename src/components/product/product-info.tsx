@@ -11,12 +11,20 @@ import { cn } from "@/lib/utils"
 interface ProductInfoProps {
   product: Product
   settings: SiteSettings
+  selectedColor: string
+  previewColor: string | null
+  onColorSelect: (color: string) => void
+  onColorPreview: (color: string | null) => void
 }
 
-export function ProductInfo({ product, settings }: ProductInfoProps) {
-  const [selectedColor, setSelectedColor] = useState(
-    product.colors[0] || "Default"
-  )
+export function ProductInfo({
+  product,
+  settings,
+  selectedColor,
+  previewColor,
+  onColorSelect,
+  onColorPreview,
+}: ProductInfoProps) {
   const [quantity, setQuantity] = useState(1)
   const { addItem } = useCart()
 
@@ -98,7 +106,9 @@ export function ProductInfo({ product, settings }: ProductInfoProps) {
         <div className="mb-8">
           <h3 className="text-xs uppercase tracking-widest font-semibold text-brown-dark mb-4">
             Select Colour:{" "}
-            <span className="text-brown-soft font-normal">{selectedColor}</span>
+            <span className="text-brown-soft font-normal">
+              {previewColor ?? selectedColor}
+            </span>
           </h3>
           <div className="flex flex-wrap gap-3">
             {product.colors.map((color) => {
@@ -107,16 +117,20 @@ export function ProductInfo({ product, settings }: ProductInfoProps) {
                 <button
                   type="button"
                   key={color}
-                  onClick={() => setSelectedColor(color)}
+                  onClick={() => onColorSelect(color)}
+                  onPointerEnter={() => onColorPreview(color)}
+                  onPointerLeave={() => onColorPreview(null)}
+                  onFocus={() => onColorPreview(color)}
+                  onBlur={() => onColorPreview(null)}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-1.5 border rounded-sm transition-colors",
+                    "group flex items-center gap-2 px-3 py-1.5 border rounded-sm transition-all",
                     isSelected
                       ? "border-brown-dark bg-cream-light ring-1 ring-brown-dark"
                       : "border-line-light bg-cream-light/50 hover:border-brown"
                   )}
                 >
                   <span
-                    className="w-3 h-3 rounded-full border border-line-dark shadow-sm"
+                    className="w-3 h-3 rounded-full border border-line-dark shadow-sm transition-transform group-hover:scale-110"
                     style={{ backgroundColor: color.toLowerCase() }}
                   />
                   <span className="text-sm">{color}</span>

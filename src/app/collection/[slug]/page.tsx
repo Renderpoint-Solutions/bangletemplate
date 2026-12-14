@@ -4,8 +4,7 @@ import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 import { getProductBySlug, getProducts } from "@/lib/repositories/product-repository"
 import { getSiteSettings } from "@/lib/repositories/site-repository"
-import { ProductGallery } from "@/components/product/product-gallery"
-import { ProductInfo } from "@/components/product/product-info"
+import { ProductDetail } from "@/components/product/product-detail"
 import { RelatedProductsCarousel } from "@/components/product/related-products-carousel"
 
 interface Props {
@@ -68,10 +67,7 @@ export default async function ProductPage({ params }: Props) {
           Back to Collection
         </Link>
         
-        <div className="grid md:grid-cols-2 gap-12 lg:gap-20">
-          <ProductGallery images={product.images} productName={product.name} />
-          <ProductInfo product={product} settings={settings} />
-        </div>
+        <ProductDetail product={product} settings={settings} />
 
         <RelatedProductsCarousel products={relatedProducts} />
       </div>
